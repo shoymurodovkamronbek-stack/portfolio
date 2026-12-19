@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Yangi yil 2027 — Tabrik</title>
+<meta name="claude:search" content="An interactive New Year 2027 greeting page with falling snow, a live countdown and fireworks that burst while you press and hold the background. Visitors write their own greeting or pick a ready-made one in Uzbek, Russian or English, choose a card style, play a jingle, then send it on Telegram, copy it or save it as an image.">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg1:#e8f3ff;--bg2:#bcd8f5;--ink:#12263f;--mute:#4a627e;--card:rgba(255,255,255,.75);--line:rgba(18,38,63,.18);--gold:#b4781a;--btn:#c0392b;--btnink:#fff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg1:#0b1530;--bg2:#1b2f5e;--ink:#f4f7ff;--mute:#a9b8d8;--card:rgba(255,255,255,.08);--line:rgba(255,255,255,.2);--gold:#ffd27a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg1:#0b1530;--bg2:#1b2f5e;--ink:#f4f7ff;--mute:#a9b8d8;--card:rgba(255,255,255,.08);--line:rgba(255,255,255,.2);--gold:#ffd27a;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:linear-gradient(180deg,var(--bg2),var(--bg1)) fixed;color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;text-align:center;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea{-webkit-user-select:text;user-select:text}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+main{position:relative;z-index:1;max-width:640px;margin:0 auto;padding:22px 18px 60px}
+.top{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.chip{font:inherit;font-weight:600;font-size:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:7px 16px;cursor:pointer}
+.chip.on{background:var(--btn);color:var(--btnink);border-color:var(--btn)}
+h1{font-family:Fraunces,Georgia,serif;font-size:clamp(36px,9vw,62px);line-height:1.05;margin:6px 0}
+h1 span{color:var(--gold)}
+.sub{color:var(--mute);margin:0 0 22px}
+.cd{display:flex;justify-content:center;gap:10px;margin-bottom:22px}
+.cd div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 6px;min-width:70px;backdrop-filter:blur(6px)}
+.cd b{display:block;font-family:Fraunces,Georgia,serif;font-size:28px;color:var(--gold)}
+.cd small{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.hint{font-size:13px;color:var(--mute);margin:0 0 22px}
+input,textarea{font:inherit;width:100%;padding:13px 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-align:center}
+textarea{resize:vertical;min-height:96px;text-align:left}
+.tabs{display:flex;justify-content:center;gap:8px;margin:16px 0 12px}
+.list{display:grid;gap:8px;text-align:left}
+.opt{font:inherit;font-size:14px;line-height:1.4;text-align:left;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:10px 14px;cursor:pointer}
+.opt.on{border-color:var(--btn);box-shadow:0 0 0 2px var(--btn)}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.btn{font:inherit;font-weight:600;border:0;border-radius:12px;padding:12px 20px;background:var(--btn);color:var(--btnink);cursor:pointer;text-decoration:none;display:inline-block}
+.btn.alt{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.ths{display:flex;gap:12px;justify-content:center;margin:20px 0 0}
+.th{width:34px;height:34px;border-radius:50%;border:3px solid transparent;cursor:pointer;padding:0}
+.th.on{border-color:var(--ink)}
+#card{margin:24px auto 6px;padding:28px 22px;border-radius:22px;color:#fff;border:3px solid;box-shadow:0 18px 50px rgba(0,0,0,.3);animation:pop .45s ease}
+#card .tree{font-size:44px}
+#card .yr{font-family:Fraunces,Georgia,serif;font-size:22px;letter-spacing:.25em}
+#to{margin-top:8px;font-weight:600;font-size:18px}
+#card p{font-family:Fraunces,Georgia,serif;font-size:clamp(19px,4.6vw,25px);line-height:1.4;margin:10px 0 0;white-space:pre-wrap;word-break:break-word}
+@keyframes pop{from{transform:scale(.94);opacity:.4}to{transform:scale(1);opacity:1}}
+.hide{display:none}
+@media (prefers-reduced-motion:reduce){#card{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="fx"></canvas>
+<main>
+<div class="top"><button class="chip on" data-l="uz">Oʻzbekcha</button><button class="chip" data-l="ru">Русский</button><button class="chip" data-l="en">English</button><button class="chip" id="mu" aria-label="Music">🔇</button></div>
+<h1 id="t"></h1>
+<p class="sub" id="s"></p>
+<div class="cd"><div><b id="d">0</b><small id="ld"></small></div><div><b id="h">0</b><small id="lh"></small></div><div><b id="m">0</b><small id="lm"></small></div><div><b id="sc">0</b><small id="ls"></small></div></div>
+<p class="hint" id="hint"></p>
+<input id="n" maxlength="30" autocomplete="off">
+<div class="tabs"><button class="chip on" id="tb1"></button><button class="chip" id="tb2"></button></div>
+<div id="p1"><div class="list" id="list"></div><div class="row"><button class="btn alt" id="rnd"></button></div></div>
+<div id="p2" class="hide"><textarea id="own" maxlength="240"></textarea></div>
+<div class="ths" id="ths"></div>
+<section id="card"><div class="tree">🎄</div><div class="yr">2027</div><div id="to"></div><p id="msg"></p></section>
+<div class="row"><a class="btn" id="tg" target="_blank" rel="noopener"></a><button class="btn alt" id="cp"></button><button class="btn alt" id="sv"></button></div>
+</main>
+<script>
+var L={
+uz:{t:'Yangi yil <span>2027</span> muborak!',s:'Yaqinlaringizga chiroyli tabrik yuboring',cd:['kun','soat','daqiqa','soniya'],hint:'💡 Fonni bosib turing: salyut boshlanadi!',ph:'Ismingiz yoki doʻstingiz ismi',t1:'Tayyor tabriklar',t2:'Oʻzim yozaman',cph:'Tabrikingizni shu yerga yozing…',rnd:'🎲 Tasodifiy',tg:'Telegramda yuborish',cp:'Nusxa olish',ok:'Nusxalandi ✓',sv:'Rasm qilib saqlash',def:'Aziz doʻstim',empty:'Tabrik matnini yozing ✍️',done:'Yangi yil muborak! 🎉',
+g:['{n}, Yangi yil muborak! 2027 yil senga baxt, sogʻlik va orzularing roʻyobini olib kelsin! 🎄','Aziz {n}! Yangi yilda barcha niyatlaring amalga oshsin, uying quvonchga toʻla boʻlsin! ✨','{n}, yangi yilda omad doim yoʻldosh boʻlsin, qalbing tinch, dasturxoning toʻkin boʻlsin! 🥂','Yangi yil bilan, {n}! Yangi yil yangi imkoniyatlar va yangi gʻalabalar olib kelsin! 🚀','{n}, 2027 yil sen uchun eng yorqin yil boʻlsin! Doim kulib yur! ❄️']},
+ru:{t:'С Новым <span>2027</span> годом!',s:'Отправьте близким красивое поздравление',cd:['дней','часов','минут','секунд'],hint:'💡 Зажмите фон — начнётся салют!',ph:'Ваше имя или имя друга',t1:'Готовые',t2:'Напишу сам',cph:'Напишите своё поздравление…',rnd:'🎲 Случайное',tg:'Отправить в Telegram',cp:'Копировать',ok:'Скопировано ✓',sv:'Сохранить картинкой',def:'Дорогой друг',empty:'Напишите текст ✍️',done:'С Новым годом! 🎉',
+g:['{n}, с Новым годом! Пусть 2027 принесёт счастье, здоровье и исполнение всех желаний! 🎄','Дорогой(ая) {n}! Пусть в новом году сбудутся все мечты, а дом наполнится радостью! ✨','{n}, пусть удача будет рядом весь год, на душе — покой, а на столе — изобилие! 🥂','С Новым годом, {n}! Пусть он принесёт новые возможности и новые победы! 🚀','{n}, пусть 2027 станет для тебя самым ярким годом! Больше улыбок! ❄️']},
+en:{t:'Happy New Year <span>2027</span>!',s:'Send your loved ones a beautiful greeting',cd:['days','hours','minutes','seconds'],hint:'💡 Press and hold the background for fireworks!',ph:'Your name or a friend’s name',t1:'Ready-made',t2:'Write my own',cph:'Write your greeting here…',rnd:'🎲 Random',tg:'Send on Telegram',cp:'Copy',ok:'Copied ✓',sv:'Save as image',def:'Dear friend',empty:'Write your greeting ✍️',done:'Happy New Year! 🎉',
+g:['{n}, Happy New Year! May 2027 bring you happiness, health and all your dreams come true! 🎄','Dear {n}! May every wish come true this year and your home be full of joy! ✨','{n}, may luck walk beside you all year, with peace in your heart and plenty on your table! 🥂','Happy New Year, {n}! May it bring new opportunities and new victories! 🚀','{n}, may 2027 be your brightest year yet! Keep smiling! ❄️']}};
+var TH=[{ca:'#ffd27a',b1:'#0b1530',b2:'#1b2f5e'},{ca:'#ff6b81',b1:'#3a0a16',b2:'#7a1b2e'},{ca:'#3be0b0',b1:'#04251f',b2:'#0f5a4a'}];
+var lang='uz',mode=1,sel=0,th=0,text='',to='';
+var $=function(i){return document.getElementById(i)};
+function nm(){return $('n').value.trim()}
+function gtxt(i){return L[lang].g[i].replace(/\{n\}/g,nm()||L[lang].def)}
+function list(){var l=$('list');l.innerHTML='';L[lang].g.forEach(function(_,i){var b=document.createElement('button');b.className='opt'+(i===sel?' on':'');b.textContent=gtxt(i);b.onclick=function(){sel=i;upd()};l.appendChild(b)})}
+function upd(){var x=L[lang];
+if(mode===1){text=gtxt(sel);to='';list()}else{text=$('own').value.trim();to=nm()?'💌 '+nm():''}
+$('msg').textContent=text||x.empty;$('to').textContent=to;
+var T=TH[th],c=$('card');c.style.background='linear-gradient(160deg,'+T.b1+','+T.b2+')';c.style.borderColor=T.ca;c.querySelector('.yr').style.color=T.ca;$('to').style.color=T.ca;
+document.querySelectorAll('.th').forEach(function(b,i){b.classList.toggle('on',i===th)});
+var share=(to?nm()+'\n':'')+text;$('tg').href='https://t.me/share/url?url='+encodeURIComponent(location.href.split('#')[0])+'&text='+encodeURIComponent(share)}
+function ui(){var x=L[lang];document.documentElement.lang=lang;$('t').innerHTML=x.t;$('s').textContent=x.s;$('hint').textContent=x.hint;
+['ld','lh','lm','ls'].forEach(function(k,i){$(k).textContent=x.cd[i]});
+$('n').placeholder=x.ph;$('tb1').textContent=x.t1;$('tb2').textContent=x.t2;$('own').placeholder=x.cph;$('rnd').textContent=x.rnd;
+$('tg').textContent=x.tg;$('cp').textContent=x.cp;$('sv').textContent=x.sv;
+document.querySelectorAll('[data-l]').forEach(function(b){b.classList.toggle('on',b.dataset.l===lang)});tick();upd()}
+function tick(){var t=new Date(2027,0,1)-new Date();
+if(t<=0){$('s').textContent=L[lang].done;['d','h','m','sc'].forEach(function(k){$(k).textContent=0});return}
+$('d').textContent=Math.floor(t/864e5);$('h').textContent=Math.floor(t/36e5)%24;$('m').textContent=Math.floor(t/6e4)%60;$('sc').textContent=Math.floor(t/1e3)%60}
+setInterval(tick,1000);
+document.querySelectorAll('[data-l]').forEach(function(b){b.onclick=function(){lang=b.dataset.l;ui()}});
+function tab(m){mode=m;$('tb1').classList.toggle('on',m===1);$('tb2').classList.toggle('on',m===2);$('p1').classList.toggle('hide',m!==1);$('p2').classList.toggle('hide',m!==2);upd()}
+$('tb1').onclick=function(){tab(1)};$('tb2').onclick=function(){tab(2)};
+$('n').oninput=upd;$('own').oninput=upd;
+$('rnd').onclick=function(){var k;do{k=Math.floor(Math.random()*5)}while(k===sel);sel=k;upd()};
+TH.forEach(function(T,i){var b=document.createElement('button');b.className='th';b.setAttribute('aria-label','Style '+(i+1));b.style.background='linear-gradient(135deg,'+T.b2+' 50%,'+T.ca+' 50%)';b.onclick=function(){th=i;upd()};$('ths').appendChild(b)});
+$('cp').onclick=function(){var b=$('cp');try{navigator.clipboard.writeText((to?nm()+'\n':'')+text).then(function(){b.textContent=L[lang].ok;setTimeout(function(){b.textContent=L[lang].cp},1600)},function(){})}catch(e){}};
+$('sv').onclick=function(){var c=document.createElement('canvas');c.width=1080;c.height=1350;var x=c.getContext('2d'),T=TH[th];
+var g=x.createLinearGradient(0,0,0,1350);g.addColorStop(0,T.b1);g.addColorStop(1,T.b2);x.fillStyle=g;x.fillRect(0,0,1080,1350);
+x.fillStyle='#fff';for(var i=0;i<90;i++){x.globalAlpha=Math.random()*.6+.2;x.beginPath();x.arc(Math.random()*1080,Math.random()*1350,Math.random()*4+1,0,6.3);x.fill()}
+x.globalAlpha=1;x.strokeStyle=T.ca;x.lineWidth=8;x.strokeRect(40,40,1000,1270);x.textAlign='center';
+x.font='130px serif';x.fillText('🎄',540,270);x.fillStyle=T.ca;x.font='bold 72px Georgia,serif';x.fillText('2 0 2 7',540,400);
+var y=500;if(to){x.font='bold 48px Georgia,serif';x.fillText(nm(),540,y);y+=90}
+x.fillStyle='#fff';x.font='54px Georgia,serif';var w=(text||L[lang].empty).split(/\s+/),ln='';
+w.forEach(function(s){var t=ln?ln+' '+s:s;if(x.measureText(t).width>860){x.fillText(ln,540,y);y+=78;ln=s}else ln=t});x.fillText(ln,540,y);
+c.toBlob(function(b){var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='new-year-2027.png';document.body.appendChild(a);a.click();a.remove()})};
+// audio
+var ac,on=false,F={E:659.25,G:783.99,C:523.25,D:587.33,F:698.46},M=[['E',1],['E',1],['E',2],['E',1],['E',1],['E',2],['E',1],['G',1],['C',1.5],['D',.5],['E',4],['F',1],['F',1],['F',1.5],['F',.5],['F',1],['E',1],['E',1],['E',.5],['E',.5],['E',1],['D',1],['D',1],['E',1],['D',2],['G',2],[0,2]],mi=0;
+function tone(f,d,type,v){if(!ac)return;var o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,ac.currentTime);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}
+function step(){if(!on)return;var n=M[mi%M.length];mi++;if(n[0])tone(F[n[0]],n[1]*.26,'triangle',.07);setTimeout(step,n[1]*280)}
+$('mu').onclick=function(){try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();on=!on;$('mu').textContent=on?'🔔':'🔇';if(on){ac.resume();step()}}catch(e){}};
+// fx: snow + fireworks
+var cv=$('fx'),cx=cv.getContext('2d'),S=[],P=[],W,H,still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function rs(){W=cv.width=innerWidth;H=cv.height=innerHeight}rs();addEventListener('resize',rs);
+for(var i=0;i<90;i++)S.push({x:Math.random()*1600,y:Math.random()*1000,r:Math.random()*2.6+1,v:Math.random()+.4,p:Math.random()*6});
+var COL=['#ffd27a','#ff6b81','#3be0b0','#7fc8ff','#ffffff','#ffa94d','#c792ff'];
+function burst(x,y){var c1=COL[Math.floor(Math.random()*7)],c2=COL[Math.floor(Math.random()*7)];
+for(var i=0;i<46;i++){var a=Math.random()*6.283,s=Math.random()*5+1.5;P.push({x:x,y:y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,a:1,c:i%2?c1:c2})}
+if(on)tone(260,.18,'sawtooth',.05)}
+function draw(){cx.clearRect(0,0,W,H);
+if(!still){cx.fillStyle='#fff';cx.strokeStyle='rgba(120,160,210,.6)';S.forEach(function(f){f.y+=f.v;f.p+=.015;f.x+=Math.sin(f.p)*.6;if(f.y>H+5){f.y=-5;f.x=Math.random()*W}if(f.x>W+5)f.x=-5;if(f.x<-5)f.x=W;
+cx.globalAlpha=.85;cx.beginPath();cx.arc(f.x,f.y,f.r,0,6.3);cx.fill();cx.globalAlpha=.5;cx.stroke()})}
+P=P.filter(function(p){p.x+=p.vx;p.y+=p.vy;p.vx*=.985;p.vy=p.vy*.985+.05;p.a-=.012;if(p.a<=0)return false;cx.globalAlpha=p.a;cx.fillStyle=p.c;cx.beginPath();cx.arc(p.x,p.y,2.4,0,6.3);cx.fill();return true});
+cx.globalAlpha=1;requestAnimationFrame(draw)}
+draw();
+var hold=null,px=0,py=0;
+function stop(){if(hold){clearInterval(hold);hold=null}}
+document.addEventListener('pointerdown',function(e){if(e.target.closest('button,input,textarea,a,#card,.cd'))return;px=e.clientX;py=e.clientY;burst(px,py);stop();hold=setInterval(function(){burst(px+(Math.random()-.5)*40,py+(Math.random()-.5)*40)},220)});
+document.addEventListener('pointermove',function(e){px=e.clientX;py=e.clientY});
+['pointerup','pointercancel','blur'].forEach(function(ev){addEventListener(ev,stop)});
+ui();
+</script>
+</body>
+</html>
